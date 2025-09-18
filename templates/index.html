@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Logo Phish Detector</title>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #1f1c2c, #928dab);
+    color: #fff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+}
+
+.container {
+    background: rgba(0,0,0,0.6);
+    padding: 40px;
+    border-radius: 15px;
+    text-align: center;
+    width: 90%;
+    max-width: 450px;
+    box-shadow: 0 0 30px rgba(0,0,0,0.5);
+}
+
+h1 {
+    margin-bottom: 20px;
+    font-size: 1.8rem;
+}
+
+p {
+    margin-bottom: 20px;
+    font-size: 1rem;
+}
+
+input[type="file"] {
+    display: block;
+    margin: 20px auto;
+    font-size: 1rem;
+    padding: 15px 10px;
+    border-radius: 10px;
+    background: #3a3a3a;
+    color: #fff;
+    cursor: pointer;
+    width: 80%;
+    max-width: 300px;
+    transition: transform 0.2s;
+}
+
+input[type="file"]:hover {
+    transform: scale(1.05);
+}
+
+button {
+    font-size: 1.2rem;
+    padding: 15px 20px;
+    border-radius: 12px;
+    border: none;
+    background: #ff4d4d;
+    color: #fff;
+    cursor: pointer;
+    transition: transform 0.2s, background 0.2s;
+    width: 80%;
+    max-width: 300px;
+    margin-top: 10px;
+}
+
+button:hover {
+    transform: scale(1.05);
+    background: #ff6666;
+}
+
+#preview-container {
+    margin-bottom: 20px;
+}
+
+#preview {
+    max-width: 150px;
+    max-height: 150px;
+    border-radius: 10px;
+    box-shadow: 0 0 15px rgba(255,255,255,0.5);
+    margin-top: 10px;
+    transition: transform 0.3s ease;
+}
+
+#preview:hover {
+    transform: scale(1.1);
+}
+
+#result {
+    margin-top: 20px;
+    font-size: 1.2rem;
+    font-weight: bold;
+}
+</style>
+</head>
+<body>
+<div class="container">
+    <h1>AI Logo Phishing Detector</h1>
+    <p>Upload a logo to check if it's Phishy/Fake or Real</p>
+    <form id="upload-form">
+        <input type="file" name="file" id="file-input" accept="image/*">
+        <div id="preview-container">
+            <img id="preview" src="" alt="Logo Preview" />
+        </div>
+        <button type="submit">Check Logo</button>
+    </form>
+    <div id="result"></div>
+</div>
+
+<script>
+const form = document.getElementById("upload-form");
+const resultDiv = document.getElementById("result");
+const fileInput = document.getElementById("file-input");
+const preview = document.getElementById("preview");
+
+fileInput.addEventListener("change", () => {
+    const file = fileInput.files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = e => {
+            preview.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+    } else {
+        preview.src = "";
+    }
+});
+
+form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    resultDiv.innerHTML = "Checking...";
+    if(fileInput.files.length === 0){
+        resultDiv.innerHTML = "Please select a file!";
+        return;
+    }
+    const formData = new FormData();
+    formData.append("file", fileInput.files[0]);
+    
+    try{
+        const response = await fetch("/predict", {
+            method: "POST",
+            body: formData
+        });
+        const data = await response.json();
+        resultDiv.innerHTML = data.result;
+    }catch(err){
+        resultDiv.innerHTML = "Error connecting to server.";
+    }
+});
+</script>
+</body>
+</html>
